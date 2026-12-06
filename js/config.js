@@ -42,8 +42,8 @@ export const CONFIG = {
   // 경보 수치
   alarm: {
     max: 100,
-    baseRate: 36,       // 감지 중 초당 증가량(기본) — 처음 값(18)의 2배
-    closeBonus: 40,     // 카메라에 가까울수록 추가되는 증가량 — 처음 값(20)의 2배
+    baseRate: 27,       // 감지 중 초당 증가량(기본) — 처음 값(18)의 1.5배
+    closeBonus: 30,     // 카메라에 가까울수록 추가되는 증가량 — 처음 값(20)의 1.5배
     crouchMul: 0.6,     // 앉아 있으면 증가량 감소
     lockdownMul: 1.3,   // 경계 강화 상태 증가량 배율
     decayDelay: 2.5,    // 감지가 끊긴 뒤 감소 시작까지(초)
@@ -78,6 +78,14 @@ export const CONFIG = {
     inputTime: 10,         // 입력 제한 시간(초)
     penalty: 15,           // 틀리거나 시간 초과 시 경보 증가량
   },
+};
+
+// 온라인 순위표 (Supabase). publishable 키는 브라우저 공개용이라 코드에 넣어도 됨.
+// 테이블은 supabase/leaderboard.sql 로 생성
+export const SUPABASE = {
+  url: 'https://tcwfenfgqbvqpoxjuige.supabase.co',
+  key: 'sb_publishable_EyqZfMnt4l7V_5OcJIMLGg_BsxEqoDO',
+  table: 'scores',
 };
 
 export const DEG = Math.PI / 180;

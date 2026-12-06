@@ -331,6 +331,46 @@ kbd {
   color: var(--dim);
 }
 #records { margin-top: 18px; font-size: 12px; color: var(--dim); }
+#screen-title { gap: 28px; overflow: auto; flex-wrap: wrap; }
+
+/* ---------------- 순위표 ---------------- */
+.leaderboard {
+  width: 340px;
+  background: var(--panel);
+  border: 1px solid var(--cyan-dim);
+  border-top: 3px solid var(--yellow);
+  padding: 14px 16px;
+  font-size: 13px;
+}
+.lb-title { color: var(--yellow); letter-spacing: 2px; font-size: 13px; margin-bottom: 8px; }
+.leaderboard table { width: 100%; border-collapse: collapse; }
+.leaderboard th { color: var(--dim); font-weight: normal; font-size: 11px; text-align: left; padding: 4px 4px; border-bottom: 1px solid var(--cyan-dim); }
+.leaderboard td { padding: 5px 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+.leaderboard td.num, .leaderboard th.num { text-align: right; }
+.leaderboard tr.top1 td { color: var(--yellow); font-weight: bold; }
+.leaderboard tr.top2 td, .leaderboard tr.top3 td { color: #fff; }
+.leaderboard .name { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-win { color: var(--green); }
+.lb-lose { color: var(--dim); }
+
+.result-submit { margin-top: 18px; }
+.score-big { font-size: 22px; color: #fff; margin-bottom: 10px; }
+.score-big span { color: var(--yellow); font-weight: bold; }
+.submit-row { display: flex; gap: 8px; justify-content: center; }
+.submit-row input {
+  font-family: var(--font);
+  font-size: 15px;
+  padding: 6px 10px;
+  width: 200px;
+  color: #fff;
+  background: rgba(0, 229, 255, 0.06);
+  border: 1px solid var(--cyan-dim);
+  outline: none;
+}
+.submit-row input:focus { border-color: var(--cyan); }
+#submit-msg { margin-top: 8px; min-height: 18px; }
+#submit-msg.ok { color: var(--green); }
+#submit-msg.err { color: var(--red); }
 #continue-info { font-size: 12px; color: var(--dim); }
 
 /* ---------------- 일시정지 ---------------- */

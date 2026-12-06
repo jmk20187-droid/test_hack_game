@@ -16,6 +16,7 @@ import { InteractionSystem } from './interaction.js';
 import { AudioFX } from './audio.js';
 import { HackingTerminal } from './hacking.js';
 import { FirewallPuzzle } from './firewall.js';
+import { fetchTop, submitScore, escapeHTML } from './leaderboard.js';
 import { Mission, STAGES, CLUE_IDS } from './mission.js';
 import { SPAWNS, CAMERAS, READABLES, POINTS } from './level.js';
 
@@ -188,6 +189,10 @@ export class Game {
     on('btn-retry-cp', () => this.restartFromCheckpoint());
     on('btn-to-title', () => this._showTitle());
     document.getElementById('screen-resume').addEventListener('click', () => this.resume());
+    document.getElementById('result-submit').addEventListener('submit', (e) => {
+      e.preventDefault();
+      this._submitResult();
+    });
 
     const sens = document.getElementById('opt-sens');
     const vol = document.getElementById('opt-vol');
@@ -233,6 +238,71 @@ export class Game {
     document.getElementById('records').innerHTML = s.clears || s.fails
       ? `최고 기록 <b>${s.bestTime !== null ? formatTime(s.bestTime) : '-'}</b>${s.bestRank ? ` (랭크 ${s.bestRank})` : ''} · 성공 ${s.clears}회 · 실패 ${s.fails}회`
       : '';
+    this.refreshLeaderboard();
+  }
+
+  /** 시작 화면 순위표 (상위 10명) */
+  async refreshLeaderboard() {
+    const body = document.getElementById('lb-body');
+    body.innerHTML = '<tr><td colspan="5" class="dim">불러오는 중...</td></tr>';
+    try {
+      const rows = await fetchTop(10);
+      body.innerHTML = rows.length
+        ? rows.map((r, i) => `<tr class="top${i + 1}">
+            <td>${i + 1}</td>
+            <td class="name">${escapeHTML(r.name)}</td>
+            <td class="num">${r.score.toLocaleString()}</td>
+            <td class="num">${formatTime(r.clear_time)}</td>
+            <td>${r.cleared ? `<span class="lb-win">탈출 ${escapeHTML(r.rank)}</span>` : `<span class="lb-lose">${r.stage}/6 실패</span>`}</td>
+          </tr>`).join('')
+        : '<tr><td colspan="5" class="dim">아직 기록이 없습니다. 첫 번째 기록을 남겨보세요!</td></tr>';
+    } catch (e) {
+      console.warn('순위표 불러오기 실패:', e);
+      body.innerHTML = `<tr><td colspan="5" class="dim">순위표를 불러오지 못했습니다<br><span class="small">${escapeHTML(e.message)}</span></td></tr>`;
+    }
+  }
+
+  /** 점수 계산: 진행 단계 + 탈출 보너스 + 시간 보너스 − 감지/경보 감점 */
+  _score(won) {
+    const M = this.mission;
+    let s = M.stage * 800;
+    if (won) s += 4000 + Math.max(0, 3000 - M.elapsed * 5);
+    s -= M.detections * 100 + M.peakAlarm * 10;
+    return Math.max(0, Math.min(20000, Math.round(s)));
+  }
+
+  async _submitResult() {
+    const r = this.lastResult;
+    const input = document.getElementById('player-name');
+    const btn = document.getElementById('btn-submit');
+    const msg = document.getElementById('submit-msg');
+    const name = input.value.trim().slice(0, 12);
+    if (!r || r.submitted) return;
+    if (!name) {
+      msg.textContent = '이름을 입력하세요.';
+      msg.className = 'small err';
+      input.focus();
+      return;
+    }
+    btn.disabled = true;
+    input.disabled = true;
+    msg.textContent = '저장 중...';
+    msg.className = 'small dim';
+    try {
+      await submitScore({ ...r.entry, name });
+      r.submitted = true;
+      this.save.playerName = name;
+      Storage.save();
+      msg.textContent = '순위표에 저장되었습니다! 메인 메뉴에서 확인하세요.';
+      msg.className = 'small ok';
+      this.audio.play('pickup');
+    } catch (e) {
+      console.warn('점수 저장 실패:', e);
+      msg.textContent = '저장 실패: ' + e.message;
+      msg.className = 'small err';
+      btn.disabled = false;
+      input.disabled = false;
+    }
   }
 
   // ============================================================ 게임 시작 / 복원
@@ -536,6 +606,27 @@ export class Game {
     if (won) html = `<div class="k">랭크</div><div class="v rank">${rank}</div>` + html;
     if (won && best) html += '<div class="new-record" style="grid-column: span 2; text-align:center">★ 최고 기록 갱신!</div>';
     document.getElementById('result-stats').innerHTML = html;
+
+    // 순위표 저장 폼
+    const score = this._score(won);
+    this.lastResult = {
+      submitted: false,
+      entry: {
+        score,
+        clear_time: Math.round(M.elapsed * 10) / 10,
+        cleared: won,
+        rank: won ? rank : '-',
+        stage: M.stage + 1,
+        detections: M.detections,
+      },
+    };
+    document.getElementById('result-score').textContent = score.toLocaleString();
+    const nameInput = document.getElementById('player-name');
+    nameInput.value = this.save.playerName || '';
+    nameInput.disabled = false;
+    document.getElementById('btn-submit').disabled = false;
+    document.getElementById('submit-msg').textContent = '';
+    setTimeout(() => nameInput.focus(), 50);
 
     const btns = document.getElementById('result-buttons');
     btns.innerHTML = '';
