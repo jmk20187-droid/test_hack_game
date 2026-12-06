@@ -6,7 +6,7 @@ export const STAGES = [
   { title: '연구실 도착', desc: '복도의 보안 카메라를 피해 연구실 LAB-07 에 도착하라.' },
   { title: '비밀번호 해독', desc: '연구실의 단서를 모아 보안 단말기의 비밀번호를 해독하라.' },
   { title: '서버실 진입', desc: '잠금이 풀린 서버실로 진입하라.' },
-  { title: '증거 데이터 확보', desc: '메인 서버에 접속해 개인정보 불법 수집 증거를 다운로드하라.' },
+  { title: '증거 데이터 확보', desc: '메인 서버에 접속해 개인정보 불법 수집 증거를 다운로드하라. 도중에 방화벽이 나타나면 우회해야 한다.' },
   { title: '탈출', desc: '경계가 강화되었다! 비상 통로를 지나 하역장 탈출 지점으로 이동하라.' },
 ];
 
@@ -42,6 +42,7 @@ export class Mission {
     this.hackAttempts = 0;
     this.downloadProgress = 0;
     this.downloading = false;
+    this.firewalls = 0; // 통과한 방화벽 수
   }
 
   get password() {

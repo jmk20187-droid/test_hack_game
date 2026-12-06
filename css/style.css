@@ -435,6 +435,35 @@ kbd {
 #hack-clues .c { margin: 5px 0; padding-left: 8px; border-left: 2px solid var(--yellow); color: #e9f7ee; }
 #hack-clues .none { color: var(--dim); }
 
+/* ---------------- 방화벽 퍼즐 ---------------- */
+#screen-firewall { background: rgba(10, 0, 8, 0.8); }
+.terminal.firewall { width: min(560px, 95vw); border-color: rgba(255, 43, 214, 0.5); box-shadow: 0 0 40px rgba(255, 43, 214, 0.18); color: #ffc6f2; }
+.terminal.firewall .term-header, .terminal.firewall .term-footer { background: rgba(255, 43, 214, 0.08); }
+.fw-body { padding: 18px 24px; text-align: center; }
+.fw-desc { font-size: 14px; margin-bottom: 16px; line-height: 1.6; }
+.fw-grid { display: grid; grid-template-columns: repeat(3, 92px); gap: 12px; justify-content: center; margin-bottom: 14px; }
+.fw-node {
+  height: 92px;
+  border: 2px solid rgba(255, 43, 214, 0.45);
+  background: rgba(255, 43, 214, 0.05);
+  color: rgba(255, 198, 242, 0.5);
+  font-family: var(--font);
+  font-size: 15px;
+  cursor: pointer;
+  transition: background 0.08s, box-shadow 0.08s;
+}
+.fw-node:hover { background: rgba(255, 43, 214, 0.14); }
+.fw-node.flash { background: var(--magenta); color: #fff; box-shadow: 0 0 26px var(--magenta); }
+.fw-node.ok { background: #1fae5a; color: #fff; box-shadow: 0 0 20px rgba(57, 255, 136, 0.6); }
+.fw-node.bad { background: var(--red); color: #fff; box-shadow: 0 0 20px var(--red); }
+.fw-grid.locked .fw-node { cursor: default; }
+.fw-progress { min-height: 24px; font-size: 18px; letter-spacing: 6px; color: #fff; }
+.fw-timer { margin: 8px auto; width: 300px; }
+#fw-timer-fill { background: var(--magenta); }
+#fw-message { min-height: 22px; font-size: 13px; }
+#fw-message.err { color: var(--red); }
+#fw-message.ok { color: var(--green); }
+
 /* ---------------- 결과 ---------------- */
 .result { text-align: center; width: min(620px, 94vw); }
 .result-title { font-size: 40px; font-weight: bold; letter-spacing: 4px; margin-bottom: 8px; }

@@ -15,10 +15,11 @@ import { Alarm } from './alarm.js';
 import { InteractionSystem } from './interaction.js';
 import { AudioFX } from './audio.js';
 import { HackingTerminal } from './hacking.js';
+import { FirewallPuzzle } from './firewall.js';
 import { Mission, STAGES, CLUE_IDS } from './mission.js';
 import { SPAWNS, CAMERAS, READABLES, POINTS } from './level.js';
 
-const ACTIVE_STATES = new Set(['playing', 'paused', 'resume', 'hacking']);
+const ACTIVE_STATES = new Set(['playing', 'paused', 'resume', 'hacking', 'firewall']);
 
 export class Game {
   constructor(root, assets = null) {
@@ -47,6 +48,7 @@ export class Game {
     this.interactions = new InteractionSystem();
     this.audio = new AudioFX();
     this.hacking = new HackingTerminal(this.audio);
+    this.firewall = new FirewallPuzzle(this.audio);
     this.mission = new Mission();
     this.ui = new UI();
 
@@ -214,6 +216,7 @@ export class Game {
     this.state = 'title';
     this.input.exitLock();
     if (this.hacking.isOpen) this.hacking.close();
+    if (this.firewall.isOpen) this.firewall.close();
     this.ui.hideAllScreens();
     this.ui.setHUD(false);
     this.ui.show('title');
@@ -255,6 +258,7 @@ export class Game {
     if (!cp) return this.newGame();
     this.mission.fromCheckpoint(cp);
     if (this.hacking.isOpen) this.hacking.close();
+    if (this.firewall.isOpen) this.firewall.close();
     this.hacking.reset();
     this._setupRun();
     this._startPlaying();
@@ -278,6 +282,10 @@ export class Game {
     this.world.setWhiteboard(M.whiteboardLines());
     this.world.resetReadables([...M.read]);
     this.cluePos = null;
+    M.downloading = false;
+    M.downloadProgress = 0;
+    M.firewalls = 0;
+    if (this.firewall.isOpen) this.firewall.close();
 
     if (stage >= 1) { D.gate.forceOpen(); this.world.setGatePanel(true); }
     if (stage >= 2) D.lab.forceOpen();
@@ -410,10 +418,41 @@ export class Game {
       },
       onClose: () => {
         if (this.state !== 'hacking') return;
-        this.state = 'resume';
-        document.getElementById('resume-note').textContent = '단말기에서 나왔습니다';
-        this.ui.show('resume');
-        if (this.input.dragLook) this.input.requestLock();
+        this._backToGame('단말기에서 나왔습니다');
+      },
+    });
+  }
+
+  /** 해킹/방화벽 화면에서 게임으로 돌아가기 (마우스 잠금은 클릭이 필요) */
+  _backToGame(note) {
+    this.state = 'resume';
+    document.getElementById('resume-note').textContent = note;
+    this.ui.show('resume');
+    if (this.input.dragLook) this.input.requestLock();
+  }
+
+  /** 다운로드 도중 방화벽 발동 */
+  openFirewall() {
+    const M = this.mission;
+    const F = CONFIG.firewall;
+    this.state = 'firewall';
+    this.input.exitLock();
+    this.ui.setPrompt(null);
+    this.ui.setProgress(null);
+    this.ui.hideClue();
+    this.ui.message('⚠ 방화벽 감지 — 다운로드 일시정지', 'danger');
+    this.firewall.open({
+      round: M.firewalls + 1,
+      totalRounds: F.triggers.length,
+      length: F.baseLength + M.firewalls,
+      onPenalty: (amount) => {
+        this.alarm.add(amount);
+        if (this.alarm.full) this.fail();
+      },
+      onSuccess: () => {
+        M.firewalls++;
+        this.ui.message(`방화벽 ${M.firewalls}/${F.triggers.length} 우회 성공 — 다운로드 재개`, 'ok');
+        if (this.state === 'firewall') this._backToGame('방화벽 우회 완료 — 클릭해서 계속');
       },
     });
   }
@@ -450,6 +489,7 @@ export class Game {
     this.mission.peakAlarm = Math.max(this.mission.peakAlarm, this.alarm.peak);
     Storage.recordFail();
     if (this.hacking.isOpen) this.hacking.close();
+    if (this.firewall.isOpen) this.firewall.close();
     this.input.exitLock();
     this.ui.setHUD(false);
     this.audio.play('fail');
@@ -533,6 +573,8 @@ export class Game {
       this._updatePlaying(dt);
     } else if (this.state === 'hacking') {
       this.hacking.update(dt);
+    } else if (this.state === 'firewall') {
+      this.firewall.update(dt);
     }
     this.world.update(dt);
     this.input.endFrame();
@@ -589,7 +631,13 @@ export class Game {
         this.alarm.raise(CONFIG.server.traceRate, dt);
       }
       this.ui.setProgress(near ? `증거 데이터 다운로드 중... ${Math.floor(M.downloadProgress * 100)}%` : '연결 불안정! 콘솔 근처로 돌아가세요', M.downloadProgress, !near);
-      this.ui.setObjectiveSub(`다운로드 ${Math.floor(M.downloadProgress * 100)}%`);
+      this.ui.setObjectiveSub(`다운로드 ${Math.floor(M.downloadProgress * 100)}% · 방화벽 ${M.firewalls}/${CONFIG.firewall.triggers.length}`);
+      const trigger = CONFIG.firewall.triggers[M.firewalls];
+      if (trigger !== undefined && M.downloadProgress >= trigger) {
+        M.downloadProgress = trigger;
+        this.openFirewall();
+        return;
+      }
       if (M.downloadProgress >= 1) this._completeDownload();
     }
 

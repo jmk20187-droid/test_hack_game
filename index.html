@@ -166,6 +166,28 @@
     </div>
   </div>
 
+  <!-- ================= 방화벽 우회 퍼즐 ================= -->
+  <div id="screen-firewall" class="screen hidden">
+    <div class="terminal firewall">
+      <div class="term-header">
+        <span>PROJECT ECHO DB · FIREWALL</span>
+        <span id="fw-round">방화벽 1/2</span>
+      </div>
+      <div class="fw-body">
+        <div class="term-title" id="fw-title">FIREWALL DETECTED</div>
+        <div id="fw-desc" class="fw-desc">보안 노드가 켜지는 <b>순서</b>를 기억했다가 똑같이 입력하라.</div>
+        <div id="fw-grid" class="fw-grid"></div>
+        <div class="fw-progress"><span id="fw-input"></span></div>
+        <div class="bar fw-timer"><div id="fw-timer-fill"></div></div>
+        <div id="fw-message"></div>
+      </div>
+      <div class="term-footer">
+        <span>클릭 또는 숫자키 1~9 (키패드 배열: 7 8 9 / 4 5 6 / 1 2 3)</span>
+        <span>틀리면 경보 증가 · 다운로드 일시정지 중</span>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= 결과 ================= -->
   <div id="screen-result" class="screen hidden">
     <div class="window result">
