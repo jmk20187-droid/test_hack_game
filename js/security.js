@@ -24,7 +24,7 @@ export class SecurityCamera {
     this.sweep = (def.sweep || 0) * DEG;
     this.speed = def.speed || 0.5;
     this.phase = def.phase || 0;
-    this.range = def.range || C.range;
+    this.range = (def.range || C.range) * (C.rangeScale || 1);
     this.halfAngle = (def.fov || C.halfAngleDeg) * DEG;
     this.cosHalf = Math.cos(this.halfAngle);
     this.pitch = (def.pitch || C.pitchDeg) * DEG;
