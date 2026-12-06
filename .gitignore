@@ -1,0 +1,12 @@
+﻿# 원본 Kenney Factory Kit 팩 (게임에서 쓰는 모델은 assets/models 에 복사되어 있음)
+/Models/
+/Previews/
+Overview.html
+License.txt
+Preview.png
+Preview (Variation A).png
+Sample.png
+*.url
+
+# 로컬 설정
+.claude/settings.local.json
