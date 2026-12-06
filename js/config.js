@@ -34,7 +34,7 @@ export const CONFIG = {
   // 보안 카메라 기본값 (level.js 에서 카메라별로 덮어쓸 수 있음)
   camera: {
     range: 12,          // 감지 거리(m)
-    rangeScale: 0.75,   // 모든 카메라 감지 거리 배율 (원래 대비 0.25 축소)
+    rangeScale: 0.5,    // 모든 카메라 감지 거리 배율 (원래의 절반)
     halfAngleDeg: 21,   // 시야각의 절반
     pitchDeg: 28,       // 아래로 기울어진 각도
     lockdownSpeedMul: 1.6, // 데이터 확보 후 회전 속도 배율
